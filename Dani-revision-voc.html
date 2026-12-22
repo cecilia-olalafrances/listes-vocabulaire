@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Révision du vocabulaire</title>
+<meta name="claude:search" content="Page de révision du vocabulaire français-espagnol, rangé par catégories : noms, adjectifs, verbes, adverbes, expressions et ancien vocabulaire. On parcourt la liste avec une recherche, ou on révise avec des cartes à retourner et on note les mots à revoir. Style sobre bordeaux et bleu nuit, comme des flashcards de langue.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;1,400&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FBFAF7,#14161F);--card:light-dark(#FFFFFF,#1E2130);--ink:light-dark(#1B2340,#EEF0F6);--bor:light-dark(#9B2335,#E8798A);--dij:light-dark(#8A5F0E,#E8B85A);--mou:light-dark(#D9A441,#E8B85A);--oli:light-dark(#4F6B3A,#9DBB7E);--gris:light-dark(#5B6075,#A9AEC2);--fil:light-dark(#E6E3DD,#2F3346);--bcl:light-dark(#F6E4E6,#3A1F26);--dcl:light-dark(#F8ECCF,#3A3020);--ocl:light-dark(#E6EDDC,#26301F);--onbor:light-dark(#FFFFFF,#14161F)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Lora,Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--mou);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--ink);color:var(--bg);padding:28px 0 24px}
+header .lab{font-size:12px;font-weight:500;letter-spacing:.06em;color:var(--mou)}
+header h1{font-size:clamp(32px,6vw,46px);margin:6px 0 8px;color:var(--bg)}
+header p{margin:0;max-width:60ch;opacity:.85}
+.stats{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:16px;font-size:14px}
+.stats b{font-family:Lora,serif;font-size:22px;color:var(--mou);margin-right:4px}
+</style>
+<header><div class="wrap">
+  <div class="lab">NIVEAU A2 · FOS SANTÉ</div>
+  <h1>Révision du vocabulaire</h1>
+  <p>Tous les mots vus en cours, rangés par catégories. Parcours la liste, puis révise avec les cartes : marque les mots que tu ne sais pas encore.</p>
+  <div class="stats"><span><b id="sTot"></b>mots</span><span><b id="sRev"></b>à revoir</span></div>
+</div></header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--fil);padding:12px 0}
+.cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.cats button,.modes button{flex:none;border:1px solid var(--fil);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px}
+.cats button[aria-pressed=true]{background:var(--bor);border-color:var(--bor);color:var(--onbor)}
+.cats small{opacity:.7;margin-left:4px}
+.row2{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.modes{display:flex;gap:6px}
+.modes button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#q{flex:1 1 220px;font:inherit;font-size:16px;padding:9px 14px;border:1px solid var(--fil);border-radius:8px;background:var(--card);color:var(--ink);min-height:44px}
+</style>
+<div class="bar"><div class="wrap">
+  <div class="cats" id="cats" role="toolbar" aria-label="Catégories"></div>
+  <div class="row2">
+    <div class="modes"><button id="mList" aria-pressed="true">Liste</button><button id="mCard" aria-pressed="false">Cartes</button></div>
+    <input id="q" type="search" placeholder="Chercher un mot (français ou espagnol)" aria-label="Chercher">
+  </div>
+</div></div>
+
+<style>
+main{padding:24px 0 48px}
+#list h2{font-size:24px;color:var(--bor);margin:24px 0 10px}
+#list h2:first-child{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}
+.w{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--fil);border-radius:8px;padding:10px 12px}
+.w.rev{background:var(--dcl);border-color:var(--mou)}
+.w div{flex:1}
+.fr{font-weight:500}
+.es{color:var(--gris);font-size:14px}
+.flag{flex:none;border:1px solid var(--fil);background:transparent;color:var(--gris);border-radius:6px;font-size:12px;padding:4px 8px;min-height:32px}
+.w.rev .flag{color:var(--dij);border-color:var(--mou)}
+.empty{color:var(--gris);font-style:italic;font-family:Lora,serif}
+</style>
+<main class="wrap">
+<section id="list"></section>
+
+<style>
+#cardv{display:none;max-width:560px;margin:0 auto}
+.opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;font-size:14px;color:var(--gris);margin-bottom:12px}
+.opts button{border:1px solid var(--fil);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px;min-height:40px;font-size:14px}
+.opts label{display:flex;align-items:center;gap:6px}
+.fc{width:100%;min-height:260px;border:1px solid var(--fil);border-radius:16px;background:var(--card);color:var(--ink);padding:28px 20px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px}
+.fc .cat{font-size:12px;font-weight:500;letter-spacing:.06em;color:var(--bor)}
+.fc .front{font-family:Lora,serif;font-size:clamp(24px,5vw,32px);font-weight:600;line-height:1.2}
+.fc .back{font-size:18px;color:var(--oli);font-weight:500;min-height:1.6em}
+.fc .hint{font-size:13px;color:var(--gris)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.acts button{border:0;border-radius:8px;padding:12px;min-height:48px;font-weight:500}
+#bNo{background:var(--bcl);color:var(--bor)}
+#bYes{background:var(--ocl);color:var(--oli)}
+.prog{height:6px;background:var(--fil);border-radius:3px;margin-top:16px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--bor);width:0}
+.done{text-align:center;font-family:Lora,serif;font-style:italic;color:var(--gris);padding:20px}
+</style>
+<section id="cardv">
+  <div class="opts">
+    <span id="cpos"></span>
+    <label><input type="checkbox" id="onlyRev"> Seulement « à revoir »</label>
+    <button id="bDir">Français → espagnol</button>
+    <button id="bMix">Mélanger</button>
+  </div>
+  <button class="fc" id="fc" aria-live="polite"><span class="cat" id="fcCat"></span><span class="front" id="fcF"></span><span class="back" id="fcB"></span><span class="hint" id="fcH">Touche la carte pour voir la réponse</span></button>
+  <div class="acts"><button id="bNo">À revoir</button><button id="bYes">Je sais</button></div>
+  <div class="prog"><i id="pbar"></i></div>
+</section>
+</main>
+
+<script>
+{
+const D={
+"Noms":[
+["le caoutchouc","el caucho"],["un doute","una duda"],["une grève","una huelga"],["la chaleur","el calor"],["une fourchette","un tenedor"],["un bilan","una valoración, un chequeo"],["une ordonnance","una receta (médica)"],["les poids (n.m.pl.) / un haltère","las pesas / una mancuerna"],["la retraite","la jubilación"],["une gare","una estación (de tren)"],["le genou","la rodilla"],["une épaule","un hombro"],["un mot","una palabra"],["un an / une année","un año (fecha) / un año (todo lo que pasa en 12 meses)"],["un chanteur / une chanteuse","un / una cantante"],["un acteur / une actrice","un actor / una actriz"],["un personnage","un personaje"],["un film","una película"],["un pois chiche","un garbanzo"],["le four","el horno"],["la patate douce","el boniato"],["le saumon","el salmón"],["un haricot vert","una judía verde"],["une assiette","un plato"],["une tartine","una tostada"],["un potager","un huerto"],["un litre","un litro"],["le jambon","el jamón"],["un vêtement","una prenda (de ropa)"],["une jupe","una falda"],["l’après-midi (n.m. ou f.)","la tarde"],["le midi","el mediodía"],["un maximum","un máximo"],["un chef / une cheffe","un jefe / un.a cocinero.a jefe"],["un cuisinier / une cuisinière","un.a cocinero.a"],["un bracelet","una pulsera"],["la veille","la víspera"],["le lendemain","el día siguiente"],["la nourriture","la comida"],["un.e élève","un.a alumno.a"],["un ascenseur","un ascensor"],["la soupe","la sopa"],["le poulet","el pollo"],["le riz","el arroz"],["le ventre","la barriga"],["une pathologie","una patología"],["une limite","un límite"],["la douleur","el dolor"],["un quartier","un barrio"],["le droit","el derecho"],["la droite","la derecha"],["un salaire","un salario"],["la détérioration","el deterioro"],["un mariage","una boda"],["la femme","la mujer / la esposa"],["la virginité","la virginidad"],["une échelle","una escala / una escalera (de mano)"],["une partie","una parte"],["le pouce","el pulgar"],["l’index","el índice"],["le majeur","el dedo corazón"],["l’annulaire","el anular"],["le petit doigt / l’auriculaire","el meñique"],["la paume","la palma"],["le cœur","el corazón"],["les côtes","las costillas"],["les poumons","los pulmones"],["la gorge","la garganta"],["une crampe","un calambre"],["un rhume","un resfriado"],["une blessure","una herida, una lesión"],["le relevé","el extracto / la lectura (del contador)"],["le compteur électrique","el contador de electricidad"],["la cuisse","el muslo"],["la jambe","la pierna"],["un orteil","un dedo del pie"],["la cheville","el tobillo"],["un doigt","un dedo (de la mano)"],["le poignet","la muñeca"],["le dos","la espalda"],["la colonne (vertébrale)","la columna (vertebral)"],["le coude","el codo"],["la hanche","la cadera"],["une fesse","una nalga"],["le mollet","el gemelo, la pantorrilla"],["les cheveux (n.m.pl.)","el pelo, el cabello"],["un œil / les yeux","un ojo / los ojos"],["un sourcil","una ceja"],["une narine / le nez","una fosa nasal / la nariz"],["la joue","la mejilla"],["la bouche","la boca"],["les impôts","los impuestos"],["le bras","el brazo"],["la brasse","el estilo braza"],["une omoplate","un omóplato"],["les lombaires","las lumbares"],["le creux poplité","el hueco poplíteo"],["un cafard","una cucaracha"],["un calendrier","un calendario"],["l’Avent","el Adviento"],["les Rois mages","los Reyes Magos"],["une bûche","un tronco / un leño"],["des ciseaux / une paire de ciseaux","unas tijeras"],["un pull","un jersey"],["les écouteurs (n.m.pl.)","los auriculares"],["un nom","un nombre"],["un élevage","una ganadería"],["la mairie","el ayuntamiento"],["la crèche","la guardería / el belén"],["une bougie","una vela"],["la lumière","la luz"],["la moitié","la mitad"],["un cadeau","un regalo"],["les chaussures (n.f.pl.)","los zapatos, el calzado"],["le givre","la escarcha"],["une moule","un mejillón"],["une canne","un bastón"],["la dinde","el pavo"],["une huître","una ostra"],["la pêche","el melocotón"],["un fruit","una fruta"],["un fruit confit","una fruta escarchada"],["un cheesecake","una tarta de queso"],["les études (n.f.pl.)","la carrera, los estudios"],["un âge","una edad"],["une preuve / un examen","una prueba (policía) / una prueba (médica)"],["un médicament","un medicamento"],["un remède","un remedio (de la abuela, o figurado)"],["un rendez-vous (rdv)","una cita"],["un chapitre","un capítulo (libro)"],["un épisode","un capítulo (serie)"],["une série","una serie"],["le traitement","la medicación, el tratamiento"],["une vedette / une célébrité","una estrella / un.a famoso.a"],["le vermicelle","el fideo"],["les poux","los piojos"],["le médecin","el médico"],["un achat","una compra (cualquiera)"],["les courses","la compra (de todos los días)"],["une boîte","una caja"],["une (boîte de) conserve","una lata"],["les informations","las noticias (tele)"],["une notice","las instrucciones"],["un bruit","un ruido"],["le journal","el periódico"],["un cousin / une cousine","un primo / una prima"],["une pensée ≠ un pansement","un pensamiento ≠ una tirita"],["une promenade","un paseo"],["une rénovation","una reforma"],["une chambre","un cuarto, una habitación"],["les marrons (n.m.pl.)","las castañas"],["le poisson","el pescado / el pez"],["le riz au lait","el arroz con leche"],["une bibliothèque","una biblioteca / una estantería"],["une télé (télévision)","una tele, un televisor"],["l’argent","el dinero"],["un enfant","un.a niño.a"],["un prix","un premio / un precio"],["un ticket","un billete, un tique"],["un mètre carré","un metro cuadrado"],["un vœu","un deseo"],["un siècle","un siglo"]
+],
+"Adjectifs":[
+["utile","útil"],["prêt / prête","listo / lista"],["suédois / suédoise","sueco / sueca"],["beau / belle","guapo / guapa"],["bête","tonto.a"],["retraité.e","jubilado.a"],["cher / chère","caro.a"],["salé.e","salado.a"],["sucré.e","dulce"],["doux / douce","suave"],["précédent.e","anterior"],["jetable","desechable, de un solo uso"],["thaïlandais.e","tailandés.a"],["libanais.e","libanés.a"],["syrien / syrienne","sirio.a"],["péruvien / péruvienne","peruano.a"],["bizarre","extraño, raro"],["habitué.e","acostumbrado.a"],["aigu / aiguë","agudo / aguda"],["récent.e","reciente"],["ennuyeux / ennuyeuse","aburrido.a"],["vierge","virgen"],["pareil / pareille","igual"],["le vôtre / la vôtre","el suyo / la suya (de usted)"],["vertébral.e","vertebral"],["premier / première","primero / primera"],["votre","su (una cosa de usted o de ustedes)"],["vos","sus (varias cosas de usted o de ustedes)"],["amusant.e","divertido.a"],["malade","enfermo.a"],["heureux / heureuse","feliz"],["joyeux / joyeuse","alegre"]
+],
+"Verbes":[
+["disparaître · elle disparaît","desaparecer · ella desaparece"],["emmener (qqn)","llevar a alguien"],["(s’)abîmer","estropear(se)"],["séquestrer qqn","secuestrar a alguien"],["laisser tomber (une activité)","dejar, abandonar (una actividad)"],["prêter","prestar"],["repasser","planchar"],["réviser","repasar (para un examen)"],["brûler","quemar"],["voir · je vois","ver · yo veo"],["dépendre (de)","depender (de)"],["intervenir · ils n’intervenaient pas","intervenir · no intervenían"],["changer","cambiar"],["harceler qqn","acosar a alguien"],["lire · tu lis · j’ai lu","leer · tú lees · he leído"],["recevoir, accueillir (un patient)","atender (a un paciente)"],["cuisiner · je cuisine","cocinar · yo cocino"],["ajouter","añadir"],["couiner","chillar, chirriar"],["s’habiller / se rhabiller","vestirse / volver a vestirse"],["se changer / changer","cambiarse (de ropa) / cambiar"],["être · nous étions","estar · estábamos"],["être · j’ai été","ser, estar · fui, estuve"],["se dépêcher · elles se sont dépêchées","darse prisa · se han dado prisa"],["se garer · tu te gares","aparcar · aparcas"],["se disputer · je me dispute","discutir, pelearse · discuto"],["s’améliorer · tu t’améliores","mejorar · mejoras"],["se tromper · il s’est trompé","equivocarse · se ha equivocado"],["s’asseoir · vous vous asseyez","sentarse · se sientan"],["s’absenter","ausentarse"],["se coiffer","peinarse"],["se raser · il se rase","afeitarse · se afeita"],["vérifier","comprobar"],["avoir · tu auras","tener · tendrás"],["devoir · tu (ne) dois (pas)","deber · (no) debes"],["être · il sera","ser · será"],["enlever","quitar"],["voyager · je voyage","viajar · viajo"],["autoriser","autorizar, permitir"],["augmenter","aumentar"],["pouvoir · je n’ai pas pu","poder · no he podido"],["s’allonger","tumbarse"],["tomber · je suis tombé.e","caerse · me he caído"],["apprendre · j’ai appris","aprender, estudiar · he aprendido"],["se blesser / blesser qqn","herirse, lesionarse / herir a alguien"],["reprendre (le sport)","volver a (hacer deporte)"],["récupérer","recoger, recuperar"],["arriver · je suis arrivé.e","llegar · he llegado"],["neiger · il n’a pas neigé","nevar · no ha nevado"],["mettre · nous avons mis","poner · hemos puesto"],["visiter (un lieu)","visitar (un lugar)"],["givrer","escarchar"],["recommander · elles m’ont recommandé","recomendar · me han recomendado"],["s’appeler · je m’appelle","llamarse · me llamo"],["tromper qqn","engañar a alguien"],["prendre · tu prends","coger, tomar · coges"],["casser · elle est cassée","romper · está rota"],["interdire · elle a interdit · interdit","prohibir · ha prohibido · prohibido"],["ranger · je range","ordenar, guardar · ordeno"],["réfléchir (à)","reflexionar (sobre)"],["jouer de (+ instrument)","tocar (un instrumento)"],["rendre · nous n’avons pas rendu","devolver · no hemos devuelto"],["soutenir qqn","apoyar a alguien"],["tuer","matar"],["réagir","reaccionar"],["se promener · je me suis promené.e","pasear · he dado un paseo"],["rissoler","dorar"],["s’ennuyer · tu t’es ennuyé.e","aburrirse · te has aburrido"],["gagner · ils ont gagné","ganar · han ganado"]
+],
+"Adverbes et petits mots":[
+["seulement","solamente"],["mais","pero"],["plus de","más (de)"],["mauvais","malo"],["après","después"],["au début","al principio"],["du coup","entonces, así que"],["autour de","alrededor de"],["avoir besoin de","necesitar"],["en avoir marre","estar harto"],["jusqu’à","hasta"],["d’avant","anterior, de antes"],["avant","antes"],["tout / toute / tous / toutes","todo.a / todos.as"],["d’abord","primero, en primer lugar"],["ensuite","luego, a continuación"],["pendant / pendant que","durante / mientras"],["avec","con"],["toujours","siempre"],["hier","ayer"],["jamais","nunca, jamás"],["quel / quelle / quels / quelles","cuál / cuáles, qué"],["le plus (+ adj.)","el más (+ adj.)"],["déjà","ya"],["heureusement","afortunadamente"],["sous","debajo de"],["en bas de","abajo de, al pie de"],["en même temps","a la vez"],["depuis longtemps","desde hace mucho tiempo"]
+],
+"Expressions":[
+["pas grand-chose","no gran cosa"],["un beau parleur","un embaucador"],["il fait bon","hace buen tiempo"],["quand on est arrivés","cuando llegamos"],["marcher dans toute la ville","caminar por toda la ciudad"],["parler sur un réseau social","hablar en una red social"],["ça dépend · ça ne dépend pas de…","depende · no depende de…"],["… par + temps (trois fois par semaine)","… a la / al + tiempo (tres veces a la semana)"],["un film d’horreur","una película de terror"],["avoir mal à + partie du corps · elle a mal au ventre","doler · le duele la barriga"],["avoir du mal à + infinitif · j’ai du mal à lever le bras","costar · me cuesta levantar el brazo"],["faire attention à","tener cuidado con, prestar atención a"],["tous les jours","todos los días"],["un calendrier de l’Avent","un calendario de Adviento"],["sur la route","en el camino"],["en bois","de madera"],["dans les années + nombre","en los años + número"],["fruit + au sirop","fruta en almíbar"],["rendre visite à qqn","visitar a alguien"],["beaucoup de personnes","mucha gente"],["se lever tôt","madrugar"],["se lever à + heure","levantarse a las + hora"],["se lever aux aurores","madrugar muchísimo"],["bon appétit","que aproveche"],["toute la soirée ≠ tous les soirs","toda la noche ≠ todas las noches"],["être dans l’attente de qqch","estar a la espera de algo"],["aller chez le médecin","ir al médico"],["aller en boîte (de nuit)","ir a la discoteca"],["une bonne / une mauvaise nouvelle","una buena / una mala noticia"],["un courant de pensée","una corriente de pensamiento"],["le dix-neuvième (XIXᵉ) siècle","el siglo diecinueve (XIX)"]
+],
+"Ancien vocabulaire":[
+["chaque","cada"],["un changement","un cambio"],["la grammaire","la gramática"],["une entreprise","una empresa"],["une fois","una vez"],["une fois tous les deux mois","una vez cada dos meses"],["l’architecture d’intérieur / la décoration intérieure","el interiorismo"],["partir","irse, marcharse"],["marcher","caminar"],["rentrer","volver (a casa)"],["il y a","hay / hace (+ tiempo)"],["beaucoup de","mucho.a"],["près de","cerca de"],["j’ai de la famille","tengo familia"],["un poète","un poeta"],["une tombe","una tumba"],["une fleur","una flor"],["la côte","la costa"],["un ordi (ordinateur)","un ordenador"],["un portable","un móvil"],["une illustratrice","una ilustradora"],["déshydraté.e","deshidratado.a"],["lymphatique","linfático.a"],["grand.e","alto.a, grande"],["seul.e","solo.a"],["acheter · elle achète","comprar · ella compra"],["avoir · il a","tener · él tiene"],["aimer · je n’aimais pas · je n’aime plus","gustar · no me gustaba · ya no me gusta"],["rien","nada"],["dans","dentro de, en"],["depuis","desde"],["ils ont un accent","tienen acento"],["l’été (n.m.)","el verano"],["un village","un pueblo"],["un anniversaire","un cumpleaños"],["le porc (viande) / un cochon (animal)","el cerdo"],["un mouchoir / un Kleenex","un pañuelo (de papel)"],["un foulard","un pañuelo (para vestir)"],["un.e collègue","un.a compañero.a de trabajo"],["(s’)arrêter","parar(se)"],["un petit ami / une petite amie","un novio / una novia"],["une séance","una sesión"],["la peur","el miedo"],["un fauteuil","un sillón"],["un gant","un guante"],["le soir","la tarde-noche"],["un œdème","un edema"],["républicain.e","republicano.a"],["hebdomadaire","semanal"],["à l’extérieur","fuera"],["alors / donc","entonces"],["manuellement","manualmente"],["normalement, je voyage","suelo viajar"],["à toi aussi / à vous aussi","a ti también / a usted, a vosotros también"],["un drainage lymphatique","un drenaje linfático"],["ces années-là","aquellos años"],["se connaître · nous nous connaissons","conocerse · nos conocemos"],["être · il était","ser, estar · era, estaba"],["la pressothérapie","la presoterapia"],["une personne âgée","una persona mayor"],["le lipœdème","el lipedema"],["le gymnase","el gimnasio (del colegio)"],["la salle de sport","el gimnasio"],["le cabinet","la consulta (el lugar)"],["un rendez-vous","una cita"],["une salle","una sala"],["un traitement","un tratamiento"],["un jeu vidéo","un videojuego"],["le temps","el tiempo"],["attendre","esperar"],["laisser · j’ai laissé","dejar · he dejado"],["déménager · j’ai déménagé","mudarse · me he mudado"],["une attente","una espera"],["une nouveauté","una novedad"],["connu.e","conocido.a"],["mauvais.e","malo.a, malvado.a"],["un soin","un cuidado"],["un courant","una corriente"],["une course / les courses / un cours","una carrera / la compra / una clase"],["la semaine","la semana"],["la faculté","la facultad"],["une chanson / les paroles","una canción / la letra"],["une assurance","un seguro"],["les baguettes (sushi)","los palillos"],["une fenêtre","una ventana"],["la presse","la prensa"],["un tapis","una alfombra / una esterilla"]
+]};
+const KEY='olala-vocab-revoir';
+let rev=new Set();try{rev=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...rev]))}catch(e){}};
+const cats=Object.keys(D);
+const all=cats.flatMap(c=>D[c].map(([fr,es])=>({c,fr,es,id:c+'|'+fr})));
+const esc=s=>s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let cur='Tout',mode='list',dir=0,deck=[],pos=0,shown=false;
+const $=i=>document.getElementById(i);
+const pool=()=>{const q=norm($('q').value.trim());return all.filter(w=>(cur==='Tout'||w.c===cur)&&(!q||norm(w.fr+' '+w.es).includes(q)))};
+function stats(){$('sTot').textContent=all.length;$('sRev').textContent=all.filter(w=>rev.has(w.id)).length}
+function drawCats(){$('cats').innerHTML=['Tout',...cats].map(c=>`<button data-c="${esc(c)}" aria-pressed="${c===cur}">${esc(c)}<small>${c==='Tout'?all.length:D[c].length}</small></button>`).join('')}
+function drawList(){
+  const p=pool();
+  if(!p.length){$('list').innerHTML='<p class="empty">Aucun mot ne correspond.</p>';return}
+  $('list').innerHTML=cats.filter(c=>p.some(w=>w.c===c)).map(c=>`<h2>${esc(c)}</h2><div class="grid">${p.filter(w=>w.c===c).map(w=>`<div class="w${rev.has(w.id)?' rev':''}"><div><div class="fr">${esc(w.fr)}</div><div class="es">${esc(w.es)}</div></div><button class="flag" data-id="${esc(w.id)}">${rev.has(w.id)?'À revoir':'Marquer'}</button></div>`).join('')}</div>`).join('');
+}
+function newDeck(shuffle){
+  deck=pool().filter(w=>!$('onlyRev').checked||rev.has(w.id));
+  if(shuffle)for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+  pos=0;drawCard();
+}
+function drawCard(){
+  shown=false;
+  const has=pos<deck.length;
+  $('fc').style.visibility=has?'visible':'hidden';
+  $('bNo').disabled=$('bYes').disabled=!has;
+  $('pbar').style.width=(deck.length?pos/deck.length*100:0)+'%';
+  $('cpos').textContent=deck.length?`Carte ${Math.min(pos+1,deck.length)} sur ${deck.length}`:'Aucune carte';
+  let d=document.querySelector('.done');if(d)d.remove();
+  if(!has){$('fc').insertAdjacentHTML('beforebegin',`<p class="done">${deck.length?'Bravo, tu as fini ce paquet. Recommence ou choisis une autre catégorie.':'Aucun mot ici. Change de catégorie ou décoche « à revoir ».'}</p>`);return}
+  const w=deck[pos];
+  $('fcCat').textContent=w.c.toUpperCase();
+  $('fcF').textContent=dir?w.es:w.fr;
+  $('fcB').textContent='';
+  $('fcH').textContent='Touche la carte pour voir la réponse';
+}
+function flip(){if(pos>=deck.length)return;shown=!shown;const w=deck[pos];$('fcB').textContent=shown?(dir?w.fr:w.es):'';$('fcH').textContent=shown?'':'Touche la carte pour voir la réponse'}
+function answer(known){if(pos>=deck.length)return;const w=deck[pos];known?rev.delete(w.id):rev.add(w.id);save();stats();pos++;drawCard()}
+function setMode(m){mode=m;$('mList').setAttribute('aria-pressed',m==='list');$('mCard').setAttribute('aria-pressed',m==='card');$('list').style.display=m==='list'?'':'none';$('cardv').style.display=m==='card'?'block':'none';m==='list'?drawList():newDeck(true)}
+function refresh(){mode==='list'?drawList():newDeck(true)}
+$('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.c;drawCats();refresh()});
+$('q').addEventListener('input',refresh);
+$('list').addEventListener('click',e=>{const b=e.target.closest('.flag');if(!b)return;const id=b.dataset.id;rev.has(id)?rev.delete(id):rev.add(id);save();stats();drawList()});
+$('mList').onclick=()=>setMode('list');$('mCard').onclick=()=>setMode('card');
+$('fc').onclick=flip;$('bYes').onclick=()=>answer(true);$('bNo').onclick=()=>answer(false);
+$('bMix').onclick=()=>newDeck(true);$('onlyRev').onchange=()=>newDeck(true);
+$('bDir').onclick=()=>{dir=1-dir;$('bDir').textContent=dir?'Espagnol → français':'Français → espagnol';drawCard()};
+document.addEventListener('keydown',e=>{if(mode!=='card'||e.target.tagName==='INPUT')return;if(e.key===' '){e.preventDefault();flip()}if(e.key==='ArrowRight')answer(true);if(e.key==='ArrowLeft')answer(false)});
+addEventListener('claude:export',e=>e.detail.setRows('#list',all.map(w=>({'Catégorie':w.c,'Français':w.fr,'Espagnol':w.es,'À revoir':rev.has(w.id)?'oui':''}))));
+stats();drawCats();drawList();
+}
+</script>
+</body>
+</html>
