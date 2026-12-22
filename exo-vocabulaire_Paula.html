@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory vocabulaire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, playful: a game for a 13-year-old anime fan
+   IDEA a deck of manga trading cards: red halftone backs, white FR faces, yellow ES faces
+   PICTURE the board itself, large, opening mid-game
+   COLOUR white ground, vermilion backs, cobalt for French, sun yellow for Spanish
+   TYPE Dela Gothic One for title and scores + M PLUS Rounded 1c
+   LAYOUT title and stats on one line, chips, then the board; phone: same order, 4 columns */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121326);--ink:light-dark(#16162a,#f2f2f7);--soft:light-dark(#5b5d78,#b4b6cf);--line:light-dark(#e3e3ee,#2c2e4a);--panel:light-dark(#f4f4fa,#1b1d36);--back:#ff4130;--back2:#d8261a;--fr:#1f4bff;--es:#ffc21a;--ok:#14a05a}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:820px;margin:0 auto;padding:20px max(16px,4vw) 40px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px}
+h1{font:400 clamp(30px,6vw,44px)/1.05 "Dela Gothic One",system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+h1 span{display:block;font:700 16px/1.3 "M PLUS Rounded 1c",sans-serif;color:var(--soft);letter-spacing:0;margin-top:6px}
+.stats{display:flex;gap:18px}
+.stat{text-align:right}
+.stat b{display:block;font:400 26px/1 "Dela Gothic One",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat small{font-size:13px;color:var(--soft)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 10px}
+.chip{font:700 15px/1 inherit;font-family:inherit;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 16px;min-height:44px;cursor:pointer}
+.chip:hover{border-color:var(--soft)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip:focus-visible,.btn:focus-visible,.card:focus-visible{outline:3px solid var(--fr);outline-offset:3px}
+.row2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:16px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.opts label{font-size:15px;color:var(--soft);font-weight:700}
+.legend{display:flex;gap:14px;font-size:14px;color:var(--soft);font-weight:700}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.btn{font:800 15px/1 inherit;font-family:inherit;border:0;border-radius:12px;padding:0 18px;min-height:44px;cursor:pointer;background:var(--back);color:#fff}
+.btn:hover{background:var(--back2)}
+.btn.ghost{background:var(--panel);color:var(--ink)}
+.stage{position:relative}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1.6vw,12px);perspective:900px}
+.card{position:relative;aspect-ratio:4/5;border:0;padding:0;background:none;cursor:pointer;font:inherit;color:inherit}
+.inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,.7,.3,1)}
+.card.up .inner,.card.done .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;padding:8px 6px;overflow:hidden}
+.back{background:radial-gradient(circle,rgba(255,255,255,.28) 1.6px,transparent 1.8px) 0 0/10px 10px,linear-gradient(150deg,var(--back),var(--back2));box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),0 3px 0 rgba(0,0,0,.18)}
+.back::after{content:"";width:38%;aspect-ratio:1;border-radius:50%;background:#fff;opacity:.92;box-shadow:inset 0 0 0 6px var(--back2)}
+.front{transform:rotateY(180deg);flex-direction:column;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.front.fr{background:#fff;color:#16162a;box-shadow:inset 0 0 0 3px var(--fr),0 3px 0 rgba(0,0,0,.18)}
+.front.es{background:var(--es);color:#16162a}
+.tag{position:absolute;top:6px;left:7px;font:800 11px/1 "M PLUS Rounded 1c",sans-serif;padding:3px 5px;border-radius:5px}
+.fr .tag{background:var(--fr);color:#fff}
+.es .tag{background:#16162a;color:var(--es)}
+.word{font-weight:800;font-size:clamp(13px,2.5vw,18px);line-height:1.15;overflow-wrap:anywhere;hyphens:auto}
+.card.done .front{box-shadow:inset 0 0 0 3px var(--ok),0 3px 0 rgba(0,0,0,.18)}
+.card.done .front::after{content:"";position:absolute;right:7px;top:7px;width:12px;height:12px;border-radius:50%;background:var(--ok)}
+.card.miss .front{animation:shake .35s}
+@keyframes shake{25%{transform:rotateY(180deg) translateX(-4px)}75%{transform:rotateY(180deg) translateX(4px)}}
+.win{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:12px;background:color-mix(in srgb,var(--bg) 82%,transparent);border-radius:16px}
+.win.show{display:flex}
+.winbox{background:var(--bg);border:3px solid var(--ink);border-radius:18px;padding:22px clamp(16px,4vw,30px);max-width:480px;width:100%;box-shadow:8px 8px 0 var(--back);max-height:100%;overflow:auto}
+.winbox h2{font:400 clamp(26px,5vw,36px)/1.05 "Dela Gothic One",sans-serif;margin:0 0 6px;letter-spacing:-.02em}
+.winbox p{margin:0 0 12px;color:var(--soft);font-weight:700}
+.recap{list-style:none;margin:0 0 16px;padding:0;font-size:15px}
+.recap li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
+.recap li span:first-child{font-weight:800}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+details{margin-top:28px;border-top:2px solid var(--line);padding-top:14px}
+summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.list h3{font:400 18px/1.2 "Dela Gothic One",sans-serif;margin:18px 0 6px}
+.list table{width:100%;border-collapse:collapse;font-size:15px}
+.list td{padding:6px 8px 6px 0;border-bottom:1px solid var(--line);vertical-align:top;width:50%}
+.list td:first-child{font-weight:800}
+.note{font-size:13px;color:var(--soft);margin-top:14px}
+@media(max-width:600px){.stats{gap:14px}.stat b{font-size:22px}.face{padding:6px 4px}.tag{font-size:10px;top:4px;left:4px}.card{aspect-ratio:3/4}}
+@media(prefers-reduced-motion:reduce){.inner{transition:none}.card.miss .front{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Memory<span>Trouve le mot français et sa traduction</span></h1>
+    <div class="stats">
+      <div class="stat"><b id="moves">0</b><small>coups</small></div>
+      <div class="stat"><b id="time">0:00</b><small>temps</small></div>
+      <div class="stat"><b id="best">–</b><small>record</small></div>
+    </div>
+  </header>
+
+  <div class="bar" id="cats" role="group" aria-label="Catégorie"></div>
+
+  <div class="row2">
+    <div class="opts">
+      <label for="size">Paires</label>
+      <button class="chip" id="s6" aria-pressed="false">6</button>
+      <button class="chip" id="s8" aria-pressed="true">8</button>
+      <button class="chip" id="snd" aria-pressed="true">Son : oui</button>
+      <button class="btn" id="new">Nouvelle partie</button>
+    </div>
+    <div class="legend"><span><i style="background:#fff;box-shadow:inset 0 0 0 2px var(--fr)"></i>français</span><span><i style="background:var(--es)"></i>español</span></div>
+  </div>
+
+  <div class="stage">
+    <div class="board" id="board"></div>
+    <div class="win" id="win" role="dialog" aria-live="polite">
+      <div class="winbox">
+        <h2 id="wtitle">Bravo !</h2>
+        <p id="wtext"></p>
+        <ul class="recap" id="recap"></ul>
+        <div class="acts"><button class="btn" id="again">Rejouer</button><button class="btn ghost" id="close">Voir la grille</button></div>
+      </div>
+    </div>
+  </div>
+
+  <details>
+    <summary>Toute la liste de vocabulaire</summary>
+    <div class="list" id="list"></div>
+  </details>
+  <p class="note">À chaque partie, les mots sont tirés au hasard dans la catégorie choisie. Touche une carte française pour entendre le mot.</p>
+</div>
+
+<script>
+{
+const DATA = {"Noms": [["le sable","la arena"],["un frère","un hermano"],["une sœur","una hermana"],["un endroit","un lugar"],["un ami","un amigo"],["une amie","una amiga"],["un jeu de société","un juego de mesa"],["une matière","una materia"],["le français","el francés"],["une bulle","una burbuja"],["un pacte","un pacto"],["un classeur","un archivador"],["un déguisement","un disfraz"],["un ex, une ex","un ex novio, una ex novia"],["le vinaigre","el vinagre"],["un prince","un príncipe"],["une princesse","una princesa"],["une école","una escuela"],["un chapitre","un capítulo"],["l'encre","la tinta"],["un papier","un papel"],["un magasin","una tienda"],["un magazine","una revista"],["un roi","un rey"],["les rois","los reyes"],["les Rois mages","los Reyes Magos"],["un film","una película"],["un appareil photo","una cámara de fotos"],["une caméra","una cámara de video"],["le hasard","el azar"],["l'horreur","el terror"],["le sapin de Noël","el árbol de Navidad"],["Noël","la Navidad"],["une image","una imagen"],["une lettre","una letra, una carta"],["un tiret","un guion"],["la couture","la costura"],["un cours","un curso"],["la retraite","la jubilación"],["un lieu","un lugar"],["les devoirs","los deberes"],["une voiture","un coche"],["les vacances","las vacaciones"]],"Adjectifs": [["française","francesa"],["vingt-neuf","veintinueve"],["pire","peor"],["long","largo"],["jeune, jeunes","joven, jóvenes"],["leur, leurs","su, sus (de ellos)"],["suédois, suédoise","sueco, sueca"],["retraité, retraitée","jubilado, jubilada"],["marié, mariée","casado, casada"],["canadien, canadienne","canadiense"]],"Verbes": [["dessiner","dibujar"],["aider","ayudar"],["tu m'aides","me ayudas"],["s'appeler","llamarse"],["ils s'appellent","se llaman"],["se déguiser","disfrazarse"],["tu te déguises","te disfrazas"],["éteindre","apagar"],["nettoyer","limpiar"],["aimer bien","gustar"],["lire","leer"],["prendre","tomar"],["je prends","tomo"],["jouer de (un instrument)","tocar (un instrumento)"],["écouter","escuchar"],["j'écoute","escucho"],["coudre","coser"],["devoir","deber"],["réussir (un examen)","aprobar (un examen)"]],"Petits mots": [["depuis","desde hace"],["demain","mañana"],["très","muy"],["pas très","no muy"],["toujours","siempre"],["avec","con"],["il y a","hay"],["des","unos, unas"],["devant","delante de"],["derrière","detrás de"]],"Expressions": [["tu veux que je t'aide ?","¿quieres que te ayude?"],["quoi d'autre ?","¿qué más?"],["en cours","en clase"],["quoi de neuf ?","¿qué hay de nuevo?"],["en ligne","en línea"],["plus ou moins","más o menos"],["jouer du piano","tocar el piano"],["je joue la musique que j'écoute","toco la música que escucho"]]};
+const CATS = ["Tout", ...Object.keys(DATA)];
+const ALL = Object.values(DATA).flat();
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+
+let cat = "Tout", size = 8, sound = true;
+let deck = [], open = [], moves = 0, found = 0, start = 0, timer = null, lock = false, pairs = [];
+
+const fmt = s => Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
+const elapsed = () => start ? Math.floor((Date.now()-start)/1000) : 0;
+const bestKey = () => "memo-best-" + cat + "-" + size;
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function renderCats(){
+  $("cats").innerHTML = CATS.map(c => {
+    const n = c === "Tout" ? ALL.length : DATA[c].length;
+    return `<button class="chip" data-cat="${esc(c)}" aria-pressed="${c===cat}">${esc(c)} <span style="opacity:.6">${n}</span></button>`;
+  }).join("");
+}
+
+function renderBest(){
+  const b = store.get(bestKey());
+  $("best").textContent = b ? b.moves + " c." : "–";
+}
+
+function newGame(){
+  const pool = cat === "Tout" ? ALL : DATA[cat];
+  const n = Math.min(size, pool.length);
+  const seenFr = new Set(), seenEs = new Set(); pairs = [];
+  for(const p of shuffle(pool.slice())){
+    if(pairs.length >= n) break;
+    if(seenFr.has(p[0]) || seenEs.has(p[1])) continue;
+    seenFr.add(p[0]); seenEs.add(p[1]); pairs.push(p);
+  }
+  deck = shuffle(pairs.flatMap((p,i) => [{id:i, lang:"fr", text:p[0]}, {id:i, lang:"es", text:p[1]}]));
+  open = []; moves = 0; found = 0; start = 0; lock = false;
+  clearInterval(timer); timer = null;
+  $("moves").textContent = "0"; $("time").textContent = "0:00";
+  $("win").classList.remove("show");
+  $("board").style.gridTemplateColumns = `repeat(${deck.length <= 8 ? 4 : 4},minmax(0,1fr))`;
+  $("board").innerHTML = deck.map((c,k) => `
+    <button class="card" data-k="${k}" aria-label="Carte ${k+1}, cachée">
+      <span class="inner">
+        <span class="face back"></span>
+        <span class="face front ${c.lang}"><span class="tag">${c.lang.toUpperCase()}</span><span class="word">${esc(c.text)}</span></span>
+      </span>
+    </button>`).join("");
+  renderBest();
+}
+
+function speak(text){
+  if(!sound || !("speechSynthesis" in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/\?/g,""));
+    u.lang = "fr-FR"; u.rate = .85;
+    const v = speechSynthesis.getVoices().find(v => /^fr(-|_)FR/i.test(v.lang)) || speechSynthesis.getVoices().find(v => /^fr/i.test(v.lang));
+    if(v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch(e){}
+}
+
+function flip(btn){
+  if(lock) return;
+  const k = +btn.dataset.k, c = deck[k];
+  if(btn.classList.contains("up") || btn.classList.contains("done")) return;
+  if(!start){ start = Date.now(); timer = setInterval(() => { $("time").textContent = fmt(elapsed()); }, 500); }
+  btn.classList.add("up");
+  btn.setAttribute("aria-label", (c.lang==="fr"?"Français : ":"Español : ") + c.text);
+  if(c.lang === "fr") speak(c.text);
+  open.push(btn);
+  if(open.length < 2) return;
+  moves++; $("moves").textContent = moves;
+  const [a,b] = open, ca = deck[+a.dataset.k], cb = deck[+b.dataset.k];
+  if(ca.id === cb.id){
+    a.classList.replace("up","done"); b.classList.replace("up","done");
+    open = []; found++;
+    if(found === pairs.length) setTimeout(win, 500);
+  } else {
+    lock = true;
+    a.classList.add("miss"); b.classList.add("miss");
+    setTimeout(() => {
+      [a,b].forEach(x => { x.classList.remove("up","miss"); x.setAttribute("aria-label","Carte cachée"); });
+      open = []; lock = false;
+    }, 1100);
+  }
+}
+
+function win(){
+  clearInterval(timer);
+  const t = elapsed(), prev = store.get(bestKey());
+  const rec = !prev || moves < prev.moves || (moves === prev.moves && t < prev.time);
+  if(rec) store.set(bestKey(), {moves, time:t});
+  renderBest();
+  const perfect = pairs.length;
+  $("wtitle").textContent = rec && prev ? "Nouveau record !" : "Bravo !";
+  $("wtext").textContent = `${moves} coups en ${fmt(t)}. ` + (moves <= perfect + 3 ? "Royio est impressionné." : "Rejoue pour battre ton record.");
+  $("recap").innerHTML = pairs.map(p => `<li><span>${esc(p[0])}</span><span>${esc(p[1])}</span></li>`).join("");
+  $("win").classList.add("show");
+  $("again").focus();
+}
+
+function renderList(){
+  $("list").innerHTML = Object.entries(DATA).map(([c, rows]) =>
+    `<h3>${esc(c)}</h3><table>${rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}</table>`).join("");
+}
+
+$("board").addEventListener("click", e => { const b = e.target.closest(".card"); if(b) flip(b); });
+$("cats").addEventListener("click", e => {
+  const b = e.target.closest("[data-cat]"); if(!b) return;
+  cat = b.dataset.cat; renderCats(); newGame();
+});
+$("s6").addEventListener("click", () => { size = 6; $("s6").setAttribute("aria-pressed","true"); $("s8").setAttribute("aria-pressed","false"); newGame(); });
+$("s8").addEventListener("click", () => { size = 8; $("s8").setAttribute("aria-pressed","true"); $("s6").setAttribute("aria-pressed","false"); newGame(); });
+$("snd").addEventListener("click", () => { sound = !sound; $("snd").setAttribute("aria-pressed", String(sound)); $("snd").textContent = "Son : " + (sound ? "oui" : "non"); });
+$("new").addEventListener("click", newGame);
+$("again").addEventListener("click", newGame);
+$("close").addEventListener("click", () => $("win").classList.remove("show"));
+try { speechSynthesis.getVoices(); } catch(e){}
+
+renderCats(); renderList(); newGame();
+}
+</script>
+</body>
+</html>
